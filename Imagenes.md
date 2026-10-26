@@ -28,7 +28,7 @@ CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:app"]
 | Instrucción | Por qué |
 |-------------|---------|
 | `FROM python:3.14-slim` | Imagen base oficial con versión fija; la variante `slim` es más pequeña que la completa. |
-| `COPY requirements.txt` antes de `COPY . .` | Las dependencias quedan en su propia capa y se reutilizan mientras `requirements.txt` no cambie (ver [[Caché de capas|Cache-de-capas]]). |
+| `COPY requirements.txt` antes de `COPY . .` | Las dependencias quedan en su propia capa y se reutilizan mientras `requirements.txt` no cambie (ver [Caché de capas](Cache-de-capas)). |
 | `requirements.txt` con `==` | `Flask==3.1.3`, `redis==8.1.0` y `gunicorn==26.2.0`: la imagen se construye igual hoy y dentro de un año. |
 | `.dockerignore` | Deja fuera `data/` (los datos de Redis), los archivos de Compose, `__pycache__/` y `.git`. |
 | `USER app` | El proceso no corre como `root`. |

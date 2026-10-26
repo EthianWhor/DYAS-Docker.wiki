@@ -20,13 +20,13 @@ fijas, capas ordenadas, *build context* limpio con `.dockerignore`, usuario sin 
 
 | Página | Qué contiene |
 |--------|--------------|
-| [[Imágenes|Imagenes]] | Dockerfile de `friendlyhello` explicado y `docker build --check` sin advertencias. |
-| [[Caché de capas|Cache-de-capas]] | Capa de dependencias en `CACHED` y comparación con el orden invertido. |
-| [[Compose|Compose]] | Aplicación web + Redis con el contador de visitas. |
-| [[Balanceo de carga|Balanceo-de-carga]] | 5 réplicas detrás de Traefik. |
-| [[Registro|Registro]] | Imagen publicada en Docker Hub y ejercicios de la Parte 3. |
-| [[Proyecto|Proyecto]] | Dockerfile *multi-stage* de Minecraft 2. |
-| [[Reflexión final|Reflexion-final]] | Respuestas a las preguntas del taller. |
+| [Imágenes](Imagenes) | Dockerfile de `friendlyhello` explicado y `docker build --check` sin advertencias. |
+| [Caché de capas](Cache-de-capas) | Capa de dependencias en `CACHED` y comparación con el orden invertido. |
+| [Compose](Compose) | Aplicación web + Redis con el contador de visitas. |
+| [Balanceo de carga](Balanceo-de-carga) | 5 réplicas detrás de Traefik. |
+| [Registro](Registro) | Imagen publicada en Docker Hub y ejercicios de la Parte 3. |
+| [Proyecto](Proyecto) | Dockerfile *multi-stage* de Minecraft 2. |
+| [Reflexión final](Reflexion-final) | Respuestas a las preguntas del taller. |
 
 ## Repositorio
 

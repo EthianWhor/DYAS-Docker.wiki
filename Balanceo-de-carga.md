@@ -26,6 +26,6 @@ con la IP Traefik responde `404 page not found`.
 ## Alcance
 
 Las 5 réplicas corren en la misma máquina, así que reparten la carga pero no dan alta
-disponibilidad (ver [[Reflexión final|Reflexion-final]]). Además, `--api.insecure=true` deja el
+disponibilidad (ver [Reflexión final](Reflexion-final)). Además, `--api.insecure=true` deja el
 dashboard sin autenticación y montar `docker.sock` le da a Traefik control sobre Docker: solo es
 aceptable en un entorno local de pruebas.
