@@ -11,14 +11,31 @@ docker compose -f docker-compose.traefik.yaml up -d --build --scale web=5
 docker compose -f docker-compose.traefik.yaml ps
 ```
 
-> **Evidencia pendiente:** capturas de http://localhost:4000 con al menos 3 *hostnames* distintos.
-> El contador sigue aumentando porque todas las réplicas comparten el mismo Redis.
+## Hostnames distintos
 
-> **Evidencia pendiente:** salida de `docker ps` para relacionar los *hostnames* con la columna
-> `CONTAINER ID`.
+Tres recargas seguidas de http://localhost:4000, cada una atendida por una réplica distinta. El
+contador sigue aumentando porque todas comparten el mismo Redis:
 
-> **Evidencia pendiente:** captura del dashboard de Traefik (http://localhost:8080) con el servicio
-> `web` y sus 5 servidores.
+![Réplica 0abe55fe7cd2](imagenes/06-hostname-1.png)
+![Réplica 87e1b94ca3ea](imagenes/06-hostname-2.png)
+![Réplica a11db8186107](imagenes/06-hostname-3.png)
+
+Con 15 peticiones seguidas aparecen los 5 *hostnames*, y coinciden con la columna `CONTAINER ID` de
+`docker ps`. Traefik reparte con *round robin* ponderado (`wrr`): cada réplica atiende 3 de las 15.
+
+![15 peticiones y docker ps](imagenes/06-hostnames-docker-ps.png)
+
+## Dashboard de Traefik
+
+http://localhost:8080 muestra el *entrypoint* `web` en el puerto 4000 y los routers y servicios sin
+errores:
+
+![Dashboard de Traefik](imagenes/06-dashboard-traefik.png)
+
+El servicio `web@docker` tiene los 5 servidores en `UP` y el router con la regla
+``Host(`localhost`)``:
+
+![Servicio web con 5 servidores](imagenes/06-traefik-servicio-web.png)
 
 Se usa `http://localhost:4000` y no `127.0.0.1`: la regla del router es ``Host(`localhost`)`` y
 con la IP Traefik responde `404 page not found`.

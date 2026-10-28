@@ -16,11 +16,18 @@ docker compose up -d --build
 docker compose ps
 ```
 
-> **Evidencia pendiente:** captura de http://localhost:4000 con el contador de visitas aumentando.
+Los dos servicios aparecen `healthy`:
 
-> **Evidencia pendiente:** captura de `docker compose ps` con `friendlyhello-web-1` y
-> `friendlyhello-redis-1` (`healthy`).
+![docker compose ps](imagenes/05-compose-ps.png)
 
-Los datos de Redis quedan en `friendlyhello/data/`, que está en el `.gitignore` y en el
-`.dockerignore`: no se suben al repositorio ni entran en la imagen. Después de
-`docker compose down` y un nuevo `up`, el contador continúa donde iba.
+El contador de visitas aumenta en cada recarga:
+
+![Contador de visitas](imagenes/05-contador-1.png)
+![Contador de visitas tras recargar](imagenes/05-contador-2.png)
+
+El contador va por encima de 100 porque los datos de Redis persisten: la aplicación se levantó y se
+bajó varias veces con `docker compose up` y `docker compose down` (también en el Paso 6, que usa el
+mismo `./data`), y en cada arranque continuó donde iba.
+
+`friendlyhello/data/` está en el `.gitignore` y en el `.dockerignore`: no se sube al repositorio ni
+entra en la imagen.

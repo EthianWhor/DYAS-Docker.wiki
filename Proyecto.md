@@ -53,16 +53,25 @@ docker build -t mc2:dev .
 docker compose run --rm mc2
 ```
 
-> **Evidencia pendiente:** captura del menú de Minecraft 2 corriendo en el contenedor, con un mundo
-> creado y listado.
+## Evidencias
 
-> **Evidencia pendiente:** `docker run --rm --entrypoint id mc2:dev` (usuario `app`) y
-> `docker images mc2` (tamaño de la imagen final).
+`docker build --check` no da advertencias:
 
-## Verificación previa sin Docker
+![docker build --check de Minecraft 2](imagenes/08-mc2-check.png)
 
-Se reprodujo la etapa de compilación con los mismos comandos sobre un directorio con solo `pom.xml`
-y `src/`: `dependency:go-offline` y `package -Dmaven.test.skip=true` terminan bien y generan
-`minecraft2-0.1.0-SNAPSHOT.jar` y `original-minecraft2-0.1.0-SNAPSHOT.jar`. El `.jar` corrió con
-`-Dmc2.console=true -Dmc2.worlds.dir=<dir>`, creó el mundo `prueba-docker` y lo guardó como
-`prueba-docker.json` en ese directorio, sin abrir ninguna ventana.
+La construcción muestra las dos etapas: `build` (Maven + JDK 17) y `stage-1` (solo el JRE). La
+primera vez tardó 138 s, la mayor parte en descargar las dependencias de LibGDX; con la caché de
+`/root/.m2` las siguientes construcciones no las vuelven a descargar.
+
+![docker build multi-stage](imagenes/08-mc2-build.png)
+
+La imagen final corre como el usuario `app` (`uid=999`), tiene solo el JRE 17 y no incluye Maven ni
+el compilador `javac`:
+
+![Imagen final de Minecraft 2](imagenes/08-mc2-imagen.png)
+
+El juego corriendo en el contenedor: el menú de consola crea el mundo `mundo-docker`, y un
+contenedor nuevo lo sigue listando porque el mundo quedó en el volumen `mc2-mundos`, no en la capa de
+escritura del primer contenedor:
+
+![Minecraft 2 en el contenedor](imagenes/08-mc2-contenedor.png)

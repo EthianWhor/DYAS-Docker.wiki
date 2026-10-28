@@ -3,10 +3,10 @@
 ## Paso 1: primer Dockerfile
 
 `hello-world/Dockerfile` parte de `busybox:1.37`, copia el archivo `hello` y lo imprime durante la
-construcción con `RUN cat /hello`.
+construcción con `RUN cat /hello`. Con `--progress=plain` se ve el `hello` que imprime `cat` en el
+paso `[3/3]`, y la imagen queda instalada como `helloapp:v1` con 6.79 MB.
 
-> **Evidencia pendiente:** salida de `docker build --progress=plain -t helloapp:v1 .` con la línea
-> `hello` y de `docker images helloapp`.
+![docker build de hello-world](imagenes/01-hello-world.png)
 
 ## Dockerfile de `friendlyhello`
 
@@ -38,8 +38,11 @@ CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:app"]
 
 ## `docker build --check`
 
-> **Evidencia pendiente:** captura de `docker build --check .` con
-> `Check complete, no warnings found.`
+El Dockerfile no tiene advertencias:
+
+![docker build --check sin advertencias](imagenes/03-build-check.png)
+
+La imagen `friendlyhello` ocupa 215 MB en disco (51.5 MB comprimida).
 
 ## Ejecución (Paso 3)
 
@@ -47,11 +50,12 @@ CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "app:app"]
 docker run --rm -p 4000:8000 friendlyhello
 ```
 
-Sin Redis, la página responde con el mensaje `cannot connect to Redis, counter disabled`.
+Sin Redis, la página responde con el mensaje `cannot connect to Redis, counter disabled`. El
+*hostname* es el identificador del contenedor.
 
-> **Evidencia pendiente:** captura de http://localhost:4000, de `docker ps` con el estado
-> `(healthy)` y de `docker exec <id> id` con `uid=999(app)`.
+![La aplicación sin Redis](imagenes/03-hola-sin-redis.png)
 
-Antes de tener Docker se probó `app.py` con el cliente de pruebas de Flask, sin Redis: `/` respondió
-200 en 2.7 s con el mensaje de Redis deshabilitado (el *timeout* de conexión es de 2 s y no hay
-reintentos) y `/health` respondió `OK`.
+`docker ps` muestra el contenedor como `(healthy)` gracias al `HEALTHCHECK`, y `docker exec ... id`
+confirma que el proceso corre como el usuario `app` (`uid=999`), no como `root`:
+
+![docker ps healthy y usuario app](imagenes/03-ps-usuario.png)
