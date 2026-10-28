@@ -2,23 +2,36 @@
 
 ## Publicación en Docker Hub
 
+Imagen publicada: **https://hub.docker.com/r/ethianwhor/friendlyhello**
+
 ```bash
-docker login
+docker login -u ethianwhor
 cd friendlyhello
-docker build -t <usuario>/friendlyhello:0.1.0 -t <usuario>/friendlyhello:latest .
-docker push <usuario>/friendlyhello:0.1.0
-docker push <usuario>/friendlyhello:latest
+docker build -t ethianwhor/friendlyhello:0.1.0 -t ethianwhor/friendlyhello:latest .
+docker push ethianwhor/friendlyhello:0.1.0
+docker push ethianwhor/friendlyhello:latest
 ```
 
-La imagen se publica con una etiqueta de versión (`0.1.0`) y con `latest`. En la siguiente versión
-se publica `0.2.0` y `latest` pasa a apuntar a ella; `0.1.0` sigue disponible para volver atrás.
+El inicio de sesión se hizo con un *Personal Access Token* de Docker Hub en lugar de la contraseña.
 
-> **Pendiente:** enlace a la imagen publicada, `https://hub.docker.com/r/<usuario>/friendlyhello`,
-> y captura de la pestaña *Tags* con `0.1.0` y `latest`.
+Las dos etiquetas apuntan a la misma imagen (mismo *digest*). Al subir `latest`, Docker Hub responde
+`Layer already exists` para todas las capas, porque ya se habían subido con `0.1.0`:
+
+![docker push de 0.1.0 y latest](imagenes/07-dockerhub-push.png)
+
+En Docker Hub aparecen las etiquetas `latest` y `0.1.0`, ambas con el mismo *digest* y 49.14 MB
+comprimida:
+
+![Etiquetas en Docker Hub](imagenes/07-dockerhub-tags.png)
+
+En la siguiente versión se publica `0.2.0` y `latest` pasa a apuntar a ella; `0.1.0` sigue
+disponible para volver atrás.
 
 ## Ejercicios
 
-**1. Usar la imagen publicada en lugar de `build: .`** — `friendlyhello/docker-compose.hub.yaml`:
+### 1. Usar la imagen publicada en lugar de `build: .`
+
+`friendlyhello/docker-compose.hub.yaml` reemplaza `build: .` por la imagen de Docker Hub:
 
 ```yaml
 services:
@@ -26,11 +39,24 @@ services:
     image: ${DOCKERHUB_USER:?Defina DOCKERHUB_USER con su usuario de Docker Hub}/friendlyhello:0.1.0
 ```
 
+Para comprobar que la imagen viene del registro y no de una copia local, primero se borraron las
+imágenes `ethianwhor/friendlyhello` del equipo. Al levantar la aplicación, Compose la descarga
+(`Pulling` → `Pulled`) y `docker compose ps` muestra el servicio `web` corriendo con
+`ethianwhor/friendlyhello:0.1.0`:
+
 ```bash
-DOCKERHUB_USER=<usuario> docker compose -f docker-compose.hub.yaml up -d
+DOCKERHUB_USER=ethianwhor docker compose -f docker-compose.hub.yaml up -d
 ```
 
-**2. Usar la imagen de un compañero** — `friendlyhello/docker-compose.companero.yaml`:
+![Compose con la imagen publicada](imagenes/07-ejercicio1-compose.png)
+
+![La aplicación desde la imagen de Docker Hub](imagenes/07-ejercicio1-navegador.png)
+
+Así se despliega en un servidor: allí no está el código fuente, solo se descarga la imagen.
+
+### 2. Usar la imagen de un compañero
+
+`friendlyhello/docker-compose.companero.yaml` recibe la imagen completa en una variable:
 
 ```yaml
 services:
@@ -42,7 +68,4 @@ services:
 COMPANERO_IMAGE=<usuario-del-companero>/friendlyhello:0.1.0 docker compose -f docker-compose.companero.yaml up -d
 ```
 
-En los dos casos Compose descarga la imagen del registro (`docker compose pull`) en lugar de
-construirla, que es como se despliega en un servidor: allí no está el código, solo la imagen.
-
-> **Evidencia pendiente:** captura de cada ejercicio funcionando en http://localhost:4000.
+> **Pendiente:** imagen de un compañero para ejecutar este ejercicio y tomar la captura.
